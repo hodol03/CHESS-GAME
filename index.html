@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKYHAND CHESS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== START SCREEN ===================== -->
+  <section id="start-screen" class="screen">
+    <div class="brand-top">SKYHAND CHESS</div>
+    <div class="start-inner">
+      <h1 class="title">SKYHAND&nbsp;&nbsp;CHESS</h1>
+      <div class="title-rule"></div>
+      <p class="subtitle-ko">핀치로 선택하고, 놓아서 이동하세요.</p>
+      <p class="subtitle-en">Pinch to pick. Release to move.</p>
+
+      <div class="hero-pieces">
+        <span class="hp">&#9814;</span>
+        <span class="hp">&#9816;</span>
+        <span class="hp big">&#9812;</span>
+        <span class="hp">&#9813;</span>
+        <span class="hp">&#9815;</span>
+      </div>
+
+      <div class="start-buttons">
+        <button class="btn btn-outline" id="btn-start">게임 시작</button>
+        <button class="btn btn-outline" id="btn-howto">게임 방법</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HOW TO MODAL ===================== -->
+  <div id="howto-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2>게임 방법</h2>
+      <ol class="howto-list">
+        <li>웹캠을 허용하면 손동작으로 체스 말을 움직일 수 있습니다.</li>
+        <li>엄지와 검지를 <strong>가까이 모으면(핀치)</strong> 말을 집습니다.</li>
+        <li>손을 움직이면 집은 말이 손 커서를 따라옵니다.</li>
+        <li>엄지와 검지를 <strong>벌리면</strong> 그 칸에 말을 놓습니다.</li>
+        <li>이동 가능한 칸에 놓으면 이동하고, 불가능하면 제자리로 돌아갑니다.</li>
+        <li>당신은 <strong>흰색</strong>, 컴퓨터는 <strong>검은색</strong>입니다.</li>
+      </ol>
+      <p class="howto-note">손이 인식되지 않으면 집고 있던 말은 원래 자리로 돌아갑니다.</p>
+      <button class="btn btn-outline" id="btn-howto-close">닫기</button>
+    </div>
+  </div>
+
+  <!-- ===================== GAME SCREEN ===================== -->
+  <main id="game" class="screen hidden">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-brand">SKYHAND CHESS</div>
+      <div class="topbar-status">
+        <div class="status-item"><span class="label">TURN</span><span id="turn-indicator" class="value">WHITE</span></div>
+        <div class="status-item"><span class="label">LEVEL</span><span id="level-indicator" class="value">초급</span></div>
+        <div class="status-item"><span class="label">STATE</span><span id="check-indicator" class="value">—</span></div>
+      </div>
+      <button class="btn btn-outline btn-sm" id="btn-new-game">새 게임</button>
+    </header>
+
+    <!-- Body -->
+    <div class="game-body">
+
+      <!-- Center: board -->
+      <section class="board-area">
+        <div class="board-wrap">
+          <div id="board" class="board"></div>
+          <div id="game-message" class="game-message"></div>
+        </div>
+      </section>
+
+      <!-- Right: camera + side panel -->
+      <aside class="side">
+
+        <div class="panel camera-panel">
+          <div class="panel-title">CAMERA</div>
+          <div class="camera-box">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="overlay"></canvas>
+            <div class="gesture-badge" id="gesture-badge">대기</div>
+          </div>
+          <div class="camera-meta">
+            <span>손 <b id="hand-count">0</b></span>
+            <span>위치 <b id="cursor-pos">—</b></span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">난이도</div>
+          <div class="difficulty-row" id="difficulty-row">
+            <button class="diff-btn active" data-level="easy">초급</button>
+            <button class="diff-btn" data-level="medium">중급</button>
+            <button class="diff-btn" data-level="hard">고급</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">잡은 말</div>
+          <div class="captured-block">
+            <div class="captured-row"><span class="cap-label">WHITE</span><div id="captured-by-white" class="captured-list"></div></div>
+            <div class="captured-row"><span class="cap-label">BLACK</span><div id="captured-by-black" class="captured-list"></div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">이동 기록</div>
+          <div id="move-log" class="move-log"></div>
+          <div id="computer-move" class="computer-move">—</div>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- Debug strip -->
+    <footer class="debug">
+      <span>MP: <b id="dbg-mp">로딩중</b></span>
+      <span>CAM: <b id="dbg-cam">대기</b></span>
+      <span>HANDS: <b id="dbg-hands">0</b></span>
+      <span>GESTURE: <b id="dbg-gesture">대기</b></span>
+      <span>CURSOR: <b id="dbg-cursor">—</b></span>
+      <span>HOLD: <b id="dbg-hold">없음</b></span>
+      <span>ERR: <b id="dbg-err">없음</b></span>
+    </footer>
+  </main>
+
+  <!-- Floating hand cursor + dragged piece -->
+  <div id="hand-cursor" class="hand-cursor hidden"></div>
+  <div id="drag-piece" class="drag-piece hidden"></div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
